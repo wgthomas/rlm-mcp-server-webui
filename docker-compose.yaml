@@ -1,0 +1,89 @@
+# Docker Compose for RLM MCP Server
+#
+# Usage:
+#   # With OpenAI API:
+#   OPENAI_API_KEY=sk-xxx docker compose up
+#
+#   # With local LLM (llama.cpp, vLLM, etc.):
+#   RLM_API_BASE=http://host.docker.internal:8080/v1 docker compose up
+#
+#   # For development with live reload:
+#   docker compose -f docker-compose.yaml -f docker-compose.dev.yaml up
+
+services:
+  rlm-mcp:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: rlm-mcp-server
+    restart: unless-stopped
+    
+    ports:
+      - "8765:8765"  # MCP Server
+      - "8766:8766"  # Web UI
+    
+    environment:
+      # LLM Configuration
+      - RLM_MODEL=${RLM_MODEL:-gpt-4o-mini}
+      - RLM_SUB_MODEL=${RLM_SUB_MODEL:-${RLM_MODEL:-gpt-4o-mini}}
+      - RLM_MAX_ITERATIONS=${RLM_MAX_ITERATIONS:-15}
+      
+      # API Configuration (set one of these)
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - RLM_API_KEY=${RLM_API_KEY:-${OPENAI_API_KEY:-}}
+      - RLM_API_BASE=${RLM_API_BASE:-}
+      
+      # Sub-model can use different endpoint
+      - RLM_SUB_API_BASE=${RLM_SUB_API_BASE:-}
+      - RLM_SUB_API_KEY=${RLM_SUB_API_KEY:-}
+      
+      # For local models, use host.docker.internal
+      # Example: RLM_API_BASE=http://host.docker.internal:8080/v1
+    
+    volumes:
+      # Persist config across restarts
+      - ./config.json:/app/config.json
+    
+    # Allow access to host network for local LLM servers
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    
+    # Run both MCP server and Web UI
+    entrypoint: ["sh", "-c"]
+    command: ["python src/web_ui.py --port 8766 & python src/server.py --transport http --port 8765"]
+    
+    # Resource limits
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 512M
+    
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8766/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+
+# Optional: Redis for session persistence (uncomment if needed)
+# This allows sessions to survive container restarts
+#
+#   redis:
+#     image: redis:7-alpine
+#     container_name: rlm-mcp-redis
+#     restart: unless-stopped
+#     volumes:
+#       - redis-data:/data
+#     command: redis-server --appendonly yes
+#
+# volumes:
+#   redis-data:

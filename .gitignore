@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+.env
+
+# Config (contains API keys)
+config.json
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# Docker
+*.tar
+*.tar.gz
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Tests
+.pytest_cache/
