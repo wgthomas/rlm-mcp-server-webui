@@ -146,7 +146,7 @@ Access at **http://localhost:8766** after starting with docker compose.
 | Config persistence | config.json | None |
 | Tool name | `rlm_completion` | `rlm_query` |
 
-## Mojoverse (Offline Lab) Deployment
+## Offline (Air-Gapped) Deployment
 
 ```bash
 # Load from saved image

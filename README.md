@@ -29,7 +29,7 @@ RLM Approach:     [Query] → REPL Environment ← [context as variable]
 
 ## Quick Start
 
-### 1. With OpenAI API (Cybertron)
+### 1. With OpenAI API
 
 ```bash
 # Clone and start
@@ -252,7 +252,7 @@ python src/rlm_core.py -q "Summarize this document" -c /path/to/huge/file.txt
 - [ ] Streaming responses for long-running queries
 - [ ] Docker sandbox for safer code execution
 - [ ] Anthropic API backend support
-- [ ] Mojoverse-compatible offline bundle
+- [ ] Offline (air-gapped) bundle
 
 ## References
 

@@ -5,7 +5,7 @@
 
 FROM python:3.11-slim
 
-LABEL maintainer="wylvek"
+LABEL maintainer="wgthomas"
 LABEL description="Recursive Language Model MCP Server"
 LABEL version="1.0.0"
 
